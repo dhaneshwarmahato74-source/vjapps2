@@ -1,86 +1,42 @@
 {
-  "name": "dk-edits-vj-player-desktop",
-  "productName": "DK EDITS VJ PLAYER",
+  "name": "dk-edits-vj-player",
   "version": "1.0.0",
-  "description": "Desktop wrapper (Windows + macOS) for DK EDITS VJ PLAYER",
-  "author": "DK EDITS",
-  "private": true,
+  "description": "DK Edits VJ Player - desktop output app",
+  "author": "DK Edits",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win --x64",
-    "dist:mac": "electron-builder --mac --universal",
-    "dist": "electron-builder"
+    "test": "node test/crypto-test.js",
+    "helper:mac": "swiftc -target arm64-apple-macos11 tools/unmirror.swift -o build/um-arm && swiftc -target x86_64-apple-macos10.15 tools/unmirror.swift -o build/um-x64 && lipo -create build/um-arm build/um-x64 -output build/unmirror",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
   },
   "devDependencies": {
-    "electron": "^45.2.3",
-    "electron-builder": "^26.18.0"
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.dkedits.vjplayer",
-    "productName": "DK EDITS VJ PLAYER",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
-    "files": [
-      "src/**/*",
-      "app.config.json",
-      "package.json"
-    ],
-    "extraResources": [
-      {
-        "from": "player",
-        "to": "player",
-        "filter": [
-          "**/*"
-        ]
-      }
-    ],
+    "appId": "in.dkedits.vjplayer",
+    "productName": "DK Edits VJ Player",
+    "directories": { "buildResources": "build", "output": "dist" },
+    "files": ["src/**/*", "build/icon.png"],
     "mac": {
-      "category": "public.app-category.music",
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "universal"
-          ]
-        }
-      ],
-      "extendInfo": {
-        "NSMicrophoneUsageDescription": "Audio-reactive mode listens to the microphone / audio input to detect beats.",
-        "NSCameraUsageDescription": "Not used."
-      },
-      "extraResources": [
-        {
-          "from": "build/mac/dk-unmirror",
-          "to": "dk-unmirror"
-        }
-      ],
-      "icon": "build/icon.png"
-    },
-    "dmg": {
-      "title": "DK EDITS VJ PLAYER"
+      "category": "public.app-category.video",
+      "icon": "build/icon.png",
+      "identity": null,
+      "extraResources": [{ "from": "build/unmirror", "to": "unmirror" }],
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }]
     },
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icon.ico"
+      "icon": "build/icon.png",
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "deleteAppDataOnUninstall": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "uninstallDisplayName": "DK EDITS VJ PLAYER"
-    },
-    "beforePack": "build/compile-helper.js"
+      "runAfterFinish": true
+    }
   }
 }
